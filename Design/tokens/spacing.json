@@ -1,0 +1,17 @@
+{
+  "_readme": "Spacing tokens. A scale of named steps, plus slide-level layout measurements. Keys starting with an underscore are notes and are ignored.",
+  "_example": {
+    "_note": "Shape only.",
+    "s-1": { "value_px": 4, "use": "Hairline gaps." },
+    "s-2": { "value_px": 8, "use": "Icon padding, tight pairs." }
+  },
+  "_base": "State the base unit and how the scale grows, for example a 4px or 8px base.",
+  "scale": {
+    "_use": "Named steps from smallest to largest. Each entry: { \"value_px\": <n>, \"use\": \"<where>\" }."
+  },
+  "slide_level": {
+    "_canvas": "Slide canvas size in px.",
+    "_safe_area": "The area content must stay inside, as size and insets.",
+    "_use": "Named measurements in px: safe padding on each side, logo offset, page number offset, title-to-body gap, row padding."
+  }
+}

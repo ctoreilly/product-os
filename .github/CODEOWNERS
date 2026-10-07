@@ -1,0 +1,5 @@
+# Routes every pull request to the owner for review.
+# The owner adds their GitHub handle below (for example "* @your-handle") after setup.
+# Once functional leads own their folders, narrow this to the core files
+# (System/, CLAUDE.md, LIFECYCLE.md, PM/templates/, PM/workflows/) and give each
+# lead a line for their folder.

@@ -1,0 +1,27 @@
+{
+  "_readme": "Colour tokens. Every colour an asset may use is a named token here with a hex value and a one-line use. Keys starting with an underscore are notes and are ignored by theme.py and validate.py. Fill the groups below, delete groups your brand does not need, and add groups it does. Token names are kebab-case and describe the colour or role, never the asset it appears in.",
+  "_example": {
+    "_note": "Shape only. These placeholders are not values to use; validate.py ignores everything under an underscore key.",
+    "brand-primary": { "hex": "#RRGGBB", "use": "The brand's primary colour and where it may appear." },
+    "brand-primary-deep": { "hex": "#RRGGBB", "use": "Pressed or emphasis variant of the primary." },
+    "bg": { "resolves_to": "neutral-white", "hex": "#RRGGBB", "use": "Default background." }
+  },
+  "primary": {
+    "_use": "The primary brand colour and its variants (deeper, lighter, tint)."
+  },
+  "neutrals": {
+    "_use": "Text, backgrounds, dividers. Usually a dark text colour, a de-emphasised grey, a divider grey, white, and one warm or cool off-white."
+  },
+  "secondary_accents": {
+    "_use": "Supporting colours. Say in rules/color-usage.md whether they may be mixed in one asset."
+  },
+  "tertiary_tints": {
+    "_use": "Pale tints for charts, diagrams, and soft fills. Optional."
+  },
+  "neutral_ramp": {
+    "_use": "A grey ramp (for example 900 to 050) for charts and diagrams. Optional."
+  },
+  "semantic": {
+    "_use": "Role tokens that resolve to a token above. Each entry: { \"resolves_to\": \"<token name>\", \"hex\": \"<same hex>\", \"use\": \"<role>\" }. Typical roles: bg, bg-muted, bg-inverse, fg, fg-muted, fg-inverse, accent, border."
+  }
+}

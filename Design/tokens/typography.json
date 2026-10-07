@@ -1,0 +1,24 @@
+{
+  "_readme": "Type tokens. Families, weights, and scales. validate.py treats the first family named in each stack, plus every name in approved_families, as approved. Keys starting with an underscore are notes and are ignored.",
+  "_example": {
+    "_note": "Shape only. Replace <Brand Sans> with your real family name in the groups below; do not copy this block.",
+    "font-sans": { "stack": "\"<Brand Sans>\", ui-sans-serif, system-ui, sans-serif", "use": "Body, UI, eyebrows." },
+    "body": { "size_px": 24, "weight": 400, "line_height": 1.5 }
+  },
+  "font_families": {
+    "_use": "One entry per role. Typical roles: font-sans (body), font-display (headlines and numbers), font-mono (code and tabular data). Each entry: { \"stack\": \"<CSS font stack>\", \"use\": \"<where>\" }."
+  },
+  "approved_families": [],
+  "_approved_families_note": "Every family name an asset may use, including fallbacks for PowerPoint when the brand font is not installed. Leave empty to derive the list from font_families.",
+  "weights": {
+    "_use": "Named weights. Each entry: { \"value\": <100-900>, \"use\": \"<where>\" }."
+  },
+  "approved_weights": [],
+  "type_scale_deck": {
+    "_canvas": "Slide canvas size in px, for example 1920x1080.",
+    "_use": "Named sizes for slides. Each entry: { \"size_px\": <n>, \"weight\": <n>, \"line_height\": <n>, \"tracking_em\": <n> }. Typical names: hero-display, title-lg, title-md, title-sm, lead, body, micro, eyebrow."
+  },
+  "type_scale_web": {
+    "_use": "Named sizes for web. Each entry: { \"value\": \"<CSS size, clamp() allowed>\" }. Typical names: t-hero, t-h1, t-h2, t-h3, t-body, t-small."
+  }
+}

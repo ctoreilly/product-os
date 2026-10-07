@@ -1,0 +1,43 @@
+# Runs on every pull request into this repo, and nowhere else.
+#
+# guard:  the same customer-data check as .githooks/pre-commit, over every
+#         tracked file. A hit fails the check and blocks the merge. It is the
+#         backstop for anyone whose local guard is off. The customer-name
+#         check does not run here, because the name list is customer data and
+#         lives only on laptops; the local hook covers it. Internal email
+#         domains and transcript sources come from pos.config.json in the repo.
+# notify: a Slack message to the repo owner when a PR is opened. It does
+#         nothing until the repo secret SLACK_PR_WEBHOOK_URL is set.
+name: Customer-data guard
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan every tracked file for customer data
+        run: python3 .githooks/pre-commit --all
+
+  notify:
+    if: github.event.action == 'opened' || github.event.action == 'reopened'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Message the owner in Slack
+        env:
+          WEBHOOK: ${{ secrets.SLACK_PR_WEBHOOK_URL }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          TITLE: ${{ github.event.pull_request.title }}
+          URL: ${{ github.event.pull_request.html_url }}
+          FILES: ${{ github.event.pull_request.changed_files }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "SLACK_PR_WEBHOOK_URL is not set; skipping."; exit 0; fi
+          jq -n --arg t "$AUTHOR opened a pull request on $REPO: $TITLE ($FILES files changed) $URL" '{text:$t}' \
+            | curl -sf -X POST -H 'Content-type: application/json' --data @- "$WEBHOOK"

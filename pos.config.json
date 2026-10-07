@@ -1,0 +1,9 @@
+{
+  "owner": { "name": "", "role": "" },
+  "company": { "name": "", "product": "", "internal_email_domains": [] },
+  "data_store": "~/POS-Data",
+  "context_topics": [],
+  "transcript_sources": [],
+  "help_center_url": "",
+  "modules": []
+}

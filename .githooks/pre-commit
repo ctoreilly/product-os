@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Customer-data guard for the Product Operating System repo.
+
+Refuses a staged file that carries Tier A or Tier B customer data, per
+System/definitions.md. Tier C, a customer named from a published case study
+with only its published facts, is allowed, so every check here looks for the
+shape of a commercial record or a call, not for the mere mention of a customer.
+
+Settings come from pos.config.json at the repo root:
+- company.internal_email_domains: addresses at these domains are allowed.
+- transcript_sources: the call-recording tools whose source labels count as
+  transcript citations (for example "fathom" or "gong").
+- data_store: where the local customer-data store lives, unless the POS_DATA
+  environment variable says otherwise.
+
+The account names this matches against are read from
+$POS_DATA/crm/account-names.txt (one name per line) and from the folder names
+under $POS_DATA/accounts/ at commit time. They are never stored in the repo,
+because a tracked list of your customers would itself be Tier A. With the
+store absent every other check still runs and the output says the name check
+was skipped.
+
+Dependency-free Python 3. Thresholds are the constants below; if the guard
+refuses a legitimate method file in your tree, tune the constant and record
+why in System/definitions.md.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def repo_root():
+    out = subprocess.run(['git', 'rev-parse', '--show-toplevel'],
+                         capture_output=True, text=True, check=False).stdout.strip()
+    return Path(out) if out else Path.cwd()
+
+
+def load_config(root):
+    try:
+        data = json.loads((root / 'pos.config.json').read_text(encoding='utf-8'))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def str_list(value):
+    if not isinstance(value, list):
+        return []
+    return [v.strip() for v in value if isinstance(v, str) and v.strip()]
+
+
+ROOT = repo_root()
+CONFIG = load_config(ROOT)
+
+DATA_PATH = re.compile(
+    r'(^|/)(data|state|corpora|crm|accounts)/|(^|/)_?bundles[^/]*/|'
+    r'\.transcripts\.md$|'
+    r'(^|/)[^/]*(tickets|feature[-_ ]?requests|crm[-_ ]?export|account[-_ ]?names)[^/]*\.(csv|tsv|txt|json|xlsx)$',
+    re.I
+)
+
+EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+# Placeholder domains and tool no-reply addresses are always safe. The rest of
+# the allow list is the company's own domains from pos.config.json.
+SAFE_DOMAINS = ['example.com', 'example.org', 'example.net', 'domain.com',
+                'users.noreply.github.com']
+SAFE_ADDRESSES = ['noreply@anthropic.com', 'noreply@github.com']
+INTERNAL_DOMAINS = [d.lstrip('@').lower()
+                    for d in str_list((CONFIG.get('company') or {}).get('internal_email_domains'))]
+
+
+def is_internal(address):
+    a = address.lower()
+    if a in SAFE_ADDRESSES:
+        return True
+    domain = a.rsplit('@', 1)[-1]
+    return any(domain == d or domain.endswith('.' + d) for d in SAFE_DOMAINS + INTERNAL_DOMAINS)
+
+
+# A CRM record exported as JSON: two or more of these keys with a value.
+PAYLOAD_KEYS = ('account_name', 'deal_amount', 'amount', 'deal_stage', 'stage_name',
+                'close_date', 'deal_owner', 'owner_email', 'currency_code')
+PAYLOAD = {k: re.compile(r'"%s"\s*:\s*("[^"]*[^"\s][^"]*"|[0-9])' % k) for k in PAYLOAD_KEYS}
+PAYLOAD_MIN = 2
+
+CURRENCY = re.compile(r'[$€£][0-9]{1,3}(?:,[0-9]{3})+')
+PROXIMITY = 200
+
+# Source labels a call-summary or account brief cites, such as fathom_transcript
+# or gong_summary. The tools come from transcript_sources; "call" and "meeting"
+# are always included so the check runs with no sources configured.
+SOURCES = sorted({s.lower() for s in str_list(CONFIG.get('transcript_sources'))} | {'call', 'meeting'})
+SOURCE_LABEL = re.compile(r'\b(%s)_(transcript|summary)\b' % '|'.join(re.escape(s) for s in SOURCES), re.I)
+SOURCE_MIN = 8
+
+TITLED_RECORD = re.compile(
+    r'^#\s*(Account (Brief|Review|Record|Plan)|Deal (Brief|Review|Sheet)|Renewal (Brief|Review))\s*:',
+    re.M | re.I
+)
+EVIDENCE_RECORD = re.compile(
+    r'Evidence window|calls scored|[0-9]+ of [0-9]+ calls|## Account snapshot', re.I
+)
+HEAD_LINES = 6
+
+# A job title with an internal comma ("Senior Manager, Field Operations") has the
+# same shape as "First Last, Title", so the first token may not be a title word.
+TITLE_WORDS = r'(?!(?:Senior|Junior|General|Chief|Head|Director|Manager|Vice|Principal|Lead|Staff|Associate|Group|Global|Regional|Executive|Assistant)\b)'
+ATTRIBUTED = re.compile(
+    r'["“][^"”]{25,}["”]\s*(?:-|—|–)\s*' + TITLE_WORDS + r'[A-Z][a-z]+ [A-Z][A-Za-z\'-]+\s*,\s*[A-Z][^\n|]{3,40}'
+)
+# The same attribution written name first: "First Last, Org: 'quote...'", as in
+# speaker notes and deck call-outs.
+ATTRIBUTED_NAME_FIRST = re.compile(
+    TITLE_WORDS + r'\b[A-Z][a-z]+ [A-Z][A-Za-z\'-]+\s*,\s*[A-Z][^\n|"“]{2,60}?\s*(?:-|—|–|:)\s*["“\'‘][^"”\'’]{25,}'
+)
+# An absolute path into someone's home folder: a laptop path that names a
+# person and means nothing on anyone else's machine. Placeholders such as
+# /Users/<name>/ do not match, so method files can describe the rule.
+HOME_PATH = re.compile(r'(?<![\w.])(?:/Users/|/home/)[A-Za-z0-9._-]+/|\b[A-Za-z]:\\+Users\\+[A-Za-z0-9._ -]+\\')
+
+# Approved rows of the proof library may quote a named person, because an
+# Approved row records the permission or publication behind it. Only there,
+# and only in rows whose Status cell reads exactly Approved.
+PROOF_LIBRARY = 'Context/messaging/proof-library.md'
+
+
+def without_approved_rows(text):
+    keep = []
+    for line in text.split('\n'):
+        cells = [c.strip() for c in line.strip().strip('|').split('|')] if line.lstrip().startswith('|') else []
+        if 'Approved' in cells:
+            continue
+        keep.append(line)
+    return '\n'.join(keep)
+
+
+TRANSCRIPT = re.compile(r'\[[0-9]{1,2}:[0-9]{2}:[0-9]{2}\]|^(Speaker [0-9]|\s*Speaker:)', re.M)
+
+SUFFIX = re.compile(
+    r',?\s+(Inc|LLC|Ltd|Corp|Corporation|Co|Company|AG|SA|GmbH|PLC|Coop\w*|Cooperative)\.?$', re.I
+)
+
+
+def data_store():
+    env = os.environ.get('POS_DATA')
+    if env:
+        return Path(os.path.expanduser(env))
+    configured = CONFIG.get('data_store')
+    if isinstance(configured, str) and configured.strip():
+        return Path(os.path.expanduser(configured.strip()))
+    return Path(os.path.expanduser('~/POS-Data'))
+
+
+def account_pattern():
+    """Assemble the customer-name pattern from the local store. None when absent."""
+    root = data_store()
+    found = set()
+    listed = root / 'crm' / 'account-names.txt'
+    if listed.is_file():
+        try:
+            found.update(l.strip() for l in listed.read_text(encoding='utf-8').splitlines() if l.strip())
+        except OSError:
+            pass
+    # One folder (or file) per account under accounts/, named by slug.
+    accounts_dir = root / 'accounts'
+    if accounts_dir.is_dir():
+        for f in accounts_dir.iterdir():
+            if f.name.startswith(('_', '.')) or f.name == 'README.md':
+                continue
+            found.add(f.name.split('.')[0].replace('-', ' ').replace('_', ' '))
+    names = {SUFFIX.sub('', n).strip() for n in found}
+    names = {n for n in names if len(n) >= 5}
+    if not names:
+        return None
+    ordered = sorted(names, key=len, reverse=True)
+    return re.compile(r'\b(?:%s)\b' % '|'.join(re.escape(n) for n in ordered), re.I)
+
+
+def near_currency(text, accounts):
+    for m in CURRENCY.finditer(text):
+        window = text[max(0, m.start() - PROXIMITY):m.end() + PROXIMITY]
+        if accounts.search(window):
+            return m.group(0)
+    return None
+
+
+def reasons(text, accounts, path=''):
+    out = []
+    external = sorted({h for h in EMAIL.findall(text) if not is_internal(h)})
+    if external:
+        out.append('external email address: ' + ', '.join(external[:3]))
+    keys = [k for k in PAYLOAD_KEYS if PAYLOAD[k].search(text)]
+    if len(keys) >= PAYLOAD_MIN:
+        out.append('Tier A, CRM record keys populated: ' + ', '.join(keys))
+    if accounts is not None:
+        hit = near_currency(text, accounts)
+        if hit:
+            out.append('Tier A, a customer account within %d characters of %s' % (PROXIMITY, hit))
+    labels = len(SOURCE_LABEL.findall(text))
+    if labels >= SOURCE_MIN:
+        out.append('Tier A, transcript source labels cited %d times' % labels)
+    if TITLED_RECORD.search(text):
+        out.append('Tier A, the document titles itself as one account\'s record')
+    elif accounts is not None and EVIDENCE_RECORD.search(text):
+        head = '\n'.join(text.split('\n')[:HEAD_LINES])
+        if accounts.search(head):
+            out.append('Tier A, a customer account named in the opening plus an evidence record '
+                       '(call counts or an evidence window)')
+    quoted = without_approved_rows(text) if path == PROOF_LIBRARY else text
+    if ATTRIBUTED.search(quoted) or ATTRIBUTED_NAME_FIRST.search(quoted):
+        out.append('Tier B, a quote attributed to a named individual. De-attribute it: '
+                   'keep the words, credit a role and a broad segment, drop the name and account')
+    home = HOME_PATH.search(text)
+    if home:
+        out.append('an absolute path into a home folder (%s). Cite the source by title and date, '
+                   'or by a path relative to the repo or the source folder' % home.group(0))
+    if TRANSCRIPT.search(text):
+        out.append('Tier B, transcript markers (timestamps or speaker labels)')
+    return out
+
+
+def office_text(path):
+    import zipfile
+    try:
+        with zipfile.ZipFile(path) as z:
+            parts = [n for n in z.namelist() if n.endswith('.xml')]
+            xml = ' '.join(z.read(n).decode('utf-8', errors='ignore') for n in parts)
+    except (zipfile.BadZipFile, OSError):
+        return ''
+    return re.sub(r'<[^>]+>', ' ', xml)
+
+
+def main():
+    # --all scans every tracked file, which is how the GitHub check runs it on a
+    # pull request. With no argument it scans what is staged, as a commit hook.
+    cmd = ['git', 'ls-files'] if '--all' in sys.argv[1:] else \
+        ['git', 'diff', '--cached', '--name-only', '--diff-filter=ACMR']
+    staged = subprocess.run(cmd, capture_output=True, text=True, check=False, cwd=ROOT).stdout.split('\n')
+    accounts = account_pattern()
+    refused = []
+    for f in staged:
+        if not f:
+            continue
+        p = ROOT / f
+        if not p.is_file():
+            continue
+        if DATA_PATH.search(f):
+            refused.append((f, ['a data path, which is never tracked']))
+            continue
+        try:
+            raw = p.read_bytes()
+        except OSError:
+            continue
+        if p.suffix.lower() in ('.pptx', '.docx', '.xlsx'):
+            # Office files are zips of XML, so a binary skip would let slide text
+            # and speaker notes through unread. Scan the text instead.
+            text = office_text(p)
+        elif b'\0' in raw[:8192]:
+            continue
+        else:
+            text = raw.decode('utf-8', errors='ignore')
+        why = reasons(text, accounts, f)
+        if why:
+            refused.append((f, why))
+    if not refused:
+        return 0
+    for f, why in refused:
+        print('REFUSED: %s' % f)
+        for w in why:
+            print('    %s' % w)
+    print()
+    print('Commit refused by .githooks/pre-commit. The rules are in System/definitions.md.')
+    print('Tier A and Tier B belong in the local store (%s), not in this repo.' % data_store())
+    if accounts is None:
+        print('Note: no account names were found in the local store, so the customer-name check did not run.')
+    if not INTERNAL_DOMAINS:
+        print('Note: company.internal_email_domains is empty in pos.config.json, so every '
+              'non-placeholder address counts as external.')
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

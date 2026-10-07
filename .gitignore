@@ -1,0 +1,25 @@
+# Product Operating System .gitignore
+# The rules behind these entries are in System/definitions.md and LIFECYCLE.md.
+
+# --- Data by location: never tracked anywhere in the tree, at any depth ---
+data/
+state/
+
+# --- Work product is a workspace, not repository content; only the folder routers are tracked ---
+/Projects/*
+!/Projects/CLAUDE.md
+/Deliverables/*
+!/Deliverables/CLAUDE.md
+/Archive/
+
+# --- Setup state written by /pos:setup ---
+.pos/
+
+# --- Machine-local and editor files ---
+.claude/settings.local.json
+.claude/launch.json
+.DS_Store
+.obsidian/
+__pycache__/
+*.pyc
+*.zip

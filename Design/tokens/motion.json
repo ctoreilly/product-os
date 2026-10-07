@@ -1,0 +1,15 @@
+{
+  "_readme": "Motion tokens for web and digital assets. Keys starting with an underscore are notes and are ignored.",
+  "_scope": "State where motion applies and the limits, for example: web only, respect reduced-motion preferences, no autoplaying video with sound.",
+  "_example": {
+    "_note": "Shape only.",
+    "dur-base": { "value_ms": 200, "use": "Default transitions." },
+    "ease-out": { "value": "cubic-bezier(<x1>, <y1>, <x2>, <y2>)", "use": "Default easing." }
+  },
+  "duration": {
+    "_use": "Two or three named durations. Each entry: { \"value_ms\": <n>, \"use\": \"<where>\" }."
+  },
+  "easing": {
+    "_use": "One or two named curves. Each entry: { \"value\": \"<CSS easing>\", \"use\": \"<where>\" }."
+  }
+}
