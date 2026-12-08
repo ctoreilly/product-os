@@ -114,6 +114,19 @@ if [ -n "$SOURCES" ]; then
   done
 fi
 
+# The work board runs only on a Mac with the Claude desktop app.
+if [ "$(uname)" = "Darwin" ]; then
+  echo
+  echo "Work board (optional)"
+  if [ -f "$REPO/System/work-board/install.sh" ]; then
+    curl -fsS -m 3 http://127.0.0.1:8795/health >/dev/null 2>&1 && ok "work board answers at http://127.0.0.1:8795" \
+      || opt "work board isn't running" "run /pos:work-board to start it
+        if it's installed and stopped, run /pos:work-board-diagnose"
+  else
+    opt "work board isn't installed" "run /pos:add-module work-board for a page of what each Claude session is waiting on you for"
+  fi
+fi
+
 echo
 if [ "$FAIL" != 0 ]; then
   echo "Fix the items marked FIX, then run this again."

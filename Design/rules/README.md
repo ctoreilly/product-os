@@ -9,7 +9,7 @@ Prose constraints on how the tokens are used. A token says what a colour is; a r
 - `grid-and-layout.md`: the grid, margins, and safe area for slides, web, and print.
 - `density.md`: limits on words, bullets, and elements per slide or section.
 - `imagery.md`: photography style, iconography, and charts (palette order, chart types allowed, annotation).
-- `composition.md`: the signature arrangement that makes an asset recognizably yours, such as where the focal element sits and how much space stays empty.
+- `composition.md`: the signature arrangement that makes an asset recognizably yours, such as where the focal element sits and how much space stays empty. Whatever the brand, it also says that structure says something about the content: rules, dividers, borders and numerals each tell the reader how the content is organised, so none is added for texture. Number items only when they are steps in order, such as a process or an agenda; three parallel capabilities are not 01, 02, 03, and the bold title leads each one instead.
 - `motif-usage.md`: only if the brand has graphic motifs or shapes. Where they may sit, sizes, and where they are never used (for example on co-branded assets).
 
 ## How to fill it
