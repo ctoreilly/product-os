@@ -28,7 +28,7 @@ That's a perspective, not a fixed order. Some pieces open on the benefit. What d
 
 Copy that stops at what the feature does is incomplete. Say what changes for the customer and why it matters to them, including the people they report to.
 
-> Maren Kettleby, Head of Product at Tallyfold, on suggested pars: "Kitchen managers set pars when the menu launches and then never get time to touch them. By March they're over-ordering one thing and running out of another, and the owner is asking why food cost went up. Pars that adjust themselves, with the kitchen manager still deciding, mean they stop being the person who explains it."
+> Tallyfold's head of product, on suggested pars: "Kitchen managers set pars when the menu launches and then never get time to touch them. By March they're over-ordering one thing and running out of another, and the owner is asking why food cost went up. Pars that adjust themselves, with the kitchen manager still deciding, mean they stop being the person who explains it."
 
 The value here runs past the kitchen manager to the owner they answer to. A draft that ends at "pars are recalculated weekly" never reaches it.
 
@@ -146,7 +146,7 @@ Each pair is copy Claude wrote, the owner's correction, and what the gap teaches
 
 **Claude.** "Suggested pars recalculated weekly from POS sales, recipe usage and your 86 log." Earlier attempt: "Your pars, on autopilot."
 
-**Maren.** Headline: "Stop guessing what to order." Subheader: "Count your stock and Tallyfold builds the order for each supplier, so you run out less and still have the final say." She called these directional, not perfect: closer to her bar, but still short of how she'd say it to a kitchen manager, which would open with "we know how hard it is to get the count done and the order in before the cut-off."
+**The owner.** Headline: "Stop guessing what to order." Subheader: "Count your stock and Tallyfold builds the order for each supplier, so you run out less and still have the final say." They called these directional, not perfect: closer to their bar, but still short of how they'd say it to a kitchen manager, which would open with "we know how hard it is to get the count done and the order in before the cut-off."
 
 **What it teaches.** Lead with what the reader wants (an order they don't have to guess), then the control they keep. Keep the mechanism out of the hook, use the reader's words ("your stock", "what to order"), and judge the result by whether it sounds like a conversation with a kitchen manager. The earlier attempt was a slogan that needed decoding. The first draft was a feature description.
 
