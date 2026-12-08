@@ -2,6 +2,8 @@
 
 A working system for a product function, run in Claude Code. It holds what you know about your company, how your team does product, marketing, and design work, and a writing standard, while the `pos` plugin supplies the agents, skills, and hooks that do the work with you. You work in it by asking Claude, not by browsing folders.
 
+To see it in use first, open [the work board demo](https://ctoreilly.github.io/product-os-kernel/work-board-demo/), a made-up team's morning. [Start here](https://github.com/ctoreilly/product-os-kernel/blob/main/docs/index.md) walks through setup and shows four things built on the system, each with the steps to build your own.
+
 ## The one rule
 
 **Customer data never goes in this repo.** No transcripts, deal amounts, order records, support emails, named people at customers, or anything learned internally about a named account or customer. It lives in a store on your own laptop (`~/POS-Data` by default), and the customer-data guard stops it at your commit and again at the pull request. The full rule is in [System/definitions.md](System/definitions.md); if data ever reaches GitHub, follow [System/incident-runbook.md](System/incident-runbook.md).
