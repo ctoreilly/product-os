@@ -47,6 +47,8 @@ Ask for the work. Claude loads only the context the task needs. For example:
 
 Your drafts, analyses, and prototypes go in `Projects/` and `Deliverables/`, which stay on your laptop and are never pushed.
 
+On a Mac with the Claude desktop app, start each day at the work board. Install it with `/pos:add-module work-board`, then run `/pos:work-board`: a page at `http://127.0.0.1:8795` and a count in the menu bar show what each of your Claude sessions is waiting on you for, grouped by project, process and deliverable, and one click opens the session.
+
 ## Improving the system
 
 The system improves as you correct it. When Claude writes something you would not have, say so and run `/pos:writing-feedback`; it turns the correction into a rule and a worked pair in the writing standard. When you change how the work is done, such as a template, a workflow, or a design rule, ask Claude to put it on a branch and open a pull request so the change is reviewable. [LIFECYCLE.md](LIFECYCLE.md) covers how work moves from a project to a finished deliverable or a scheduled operation.
