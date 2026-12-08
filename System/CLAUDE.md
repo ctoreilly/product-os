@@ -7,6 +7,7 @@ Shared infrastructure for the whole workspace: the rules for where things live, 
 - `setup/`: one-time laptop setup. `setup.sh` creates the local customer-data store and turns on the guard, `doctor.sh` checks the laptop, `build-account-names.py` writes the name list the guard reads, `pos-data-README.md` is copied into the store.
 - `Integrations/`: one note per connected service (Jira, Figma, Slack, and optionally CRM and call recording), saying what each enables, whether it is on, and the owner's project keys, files, and channels. `Integrations/README.md` lists them.
 - `writing-standard/`: the writing standard. `writing-guide.md` is the full guide, read in full at the write gate; `core.md` is the rule list the lint cites; `card.md` is the per-turn card; `message-gate-card.md` is the card the message gate shows.
+- `copy-guide.md`: the owner's copy style for customer-facing copy in any format, read in full before drafting copy. It sits beside the writing guide and does not change how Claude writes to the owner.
 
 Call transcript syncing is not here. It is the optional call-sync module in the `pos` plugin, enabled per tool listed in `transcript_sources` in `pos.config.json`.
 
@@ -17,6 +18,7 @@ Call transcript syncing is not here. It is the optional call-sync module in the 
 - Setting up or checking a laptop: `setup/`, starting with `doctor.sh`.
 - Checking whether an integration can be used yet: the matching file in `Integrations/`.
 - Citing or updating the writing standard: `writing-standard/core.md` for the rule, `writing-standard/writing-guide.md` for the reasoning behind it.
+- Writing or reviewing customer-facing copy: `copy-guide.md`, in full.
 
 ## Do not load by default
 

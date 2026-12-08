@@ -4,7 +4,7 @@ This is the Build stage of the workspace lifecycle (see `LIFECYCLE.md`): active 
 
 ## What goes here
 
-- One folder per build, `Projects/<slug>/`, with a `STATE.md` spine: status, settled decisions, open questions, and the single clearest next action.
+- One folder per build, `Projects/<slug>/`, with two spines: `SPEC.md`, what the build is for and how to tell it is done, approved by the owner before build work starts; and `STATE.md`: status, settled decisions, open questions, and the single clearest next action. `/pos:new-project` sets a build up, and the project guard adds any missing part when a file is written into a build without it.
 - One row per build in the Projects table below, added when the build starts and kept current as its stage changes. The work board reads the table for each project's stage and purpose.
 - `STATE.md` carries a `## Grounding` section naming the two to four `Context/` files a session needs to reason about the work.
 - Plans are saved whole in `Projects/<slug>/plans/`.
@@ -21,6 +21,7 @@ Each row reads ``| `<slug>` | <stage> | <one sentence on what the build is for> 
 ## Load for
 
 - Resuming a build: its `STATE.md`, then the Grounding files it names.
+- Starting build work: the build's `SPEC.md`, then its latest plan in `plans/`.
 - Promoting a build: its `STATE.md` plus `LIFECYCLE.md`'s Promotion section.
 
 ## Do not load by default

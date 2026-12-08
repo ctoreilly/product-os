@@ -6,7 +6,7 @@ This is the default standard. The owner can adapt it to their own voice, and `/p
 
 This guide describes the voice for all non-technical writing outputs: product artifacts (OSTs, PRDs, discovery synthesis, strategic briefs), stakeholder communications, and any document-length writing. It governs **voice**. **Structure** comes from the relevant template (`PM/templates/`) or workflow (`PM/workflows/`). Where a template and this guide conflict, the template wins on structure; this guide wins on voice.
 
-Word choice in brand and marketing copy is governed by `Design/voice/word-rules.md` if your `Design/voice/` folder has one (see `Design/voice/README.md`); this guide governs documents.
+Word choice in brand and marketing copy is governed by `Design/voice/word-rules.md` if your `Design/voice/` folder has one (see `Design/voice/README.md`); this guide governs documents. Customer-facing copy in any format follows `System/copy-guide.md`, which carries over some of this guide's rules and drops others, including the compression rules.
 
 The guide is a set of principles with short examples. It is not a pattern library. Do not treat examples as phrases to reuse or formats to bolt on; they illustrate intent. When in doubt, reach for the intent, not the surface.
 
@@ -170,7 +170,7 @@ Implementation detail sits below the decision it serves. Function names, query s
 
 **The test.** Before presenting, read the first screen as the reader. Can they say what will be done and how many of what? If the answer needs arithmetic across bullets or a trip to a later section, the plan is in the wrong order.
 
-A decision asked mid-work is one sentence stating what I recommend we do. After it comes only what the reader needs to trust it: one reason the alternative fails, the cost, and what they do if they agree. The remaining evidence stays in `STATE.md` or comes on request. The test is the same in miniature: can the reader say yes from the first sentence alone? A decision that runs five paragraphs, opening with why the current approach fails and never stating the question, fails it however correct each paragraph is.
+A decision asked mid-work is one sentence stating what I recommend we do. After it comes only what the reader needs to trust it: one reason the alternative fails, the cost, and what they do if they agree. When the decision is a change, that sentence says what happens today and what will happen instead, and mentions nothing that isn't changing. The remaining evidence stays in `STATE.md` or comes on request. The test is the same in miniature: can the reader say yes from the first sentence alone? A decision that runs five paragraphs, opening with why the current approach fails and never stating the question, fails it however correct each paragraph is.
 
 **Failure mode.** Opening with "what we established" or "design principles." Both feel rigorous and both delay the answer: the first replays the investigation, the second abstracts before the reader knows what is being abstracted. A validation plan that opens this way leaves the reader unable to tell whether it covers ten records or ten thousand. Opening instead with a table of the population, the sample, and the number of reads usually leaves the rest of the plan needing almost no change. Length is rarely the problem; order is.
 
@@ -295,4 +295,14 @@ Each pair is a passage Claude wrote, the owner's correction, and the rule extrac
 
 Each entry takes this shape: a dated heading naming the failure, what Claude wrote, the owner's correction, the rule, and a note on why the original failed.
 
-No pairs yet.
+The one pair below is an example from Tallyfold, the fictional restaurant inventory company in the `pos` plugin's examples, showing the shape. Delete it once you have a pair of your own.
+
+## 2026-10-09. Explaining how it works instead of stating the change
+
+**Claude, 116 words.** "One place suggested pars already break that rule: the "covered" check counts an open order, not just stock on hand. The Elm Street kitchen earns it from Thursday's produce order, which hasn't arrived yet. I recommend counting only stock from the last count for that check. Elm Street would drop to 3 of 5 items covered and stay green, because the bar is 3. An item propped up only by an open order would lose the credit. The alerts are different. An open order or delivery date only delays a low-stock alert, and the alert comes back if the date passes with nothing received, so placing an order can't keep an item clear past that date."
+
+**The owner, 21 words.** "An open order will hold back a low-stock alert, but won't count as stock on hand until the delivery is received."
+
+**Rule.** When the decision is a change, the sentence says what happens today and what will happen instead, and mentions nothing that isn't changing.
+
+**Note.** The original explained how suggested pars score an item rather than saying what would be different. It also brought in the last-count rule, which wasn't changing, so two unrelated rules read as one proposal.

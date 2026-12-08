@@ -4,6 +4,7 @@
   "data_store": "~/POS-Data",
   "context_topics": [],
   "transcript_sources": [],
+  "meeting_wake_words": [],
   "help_center_url": "",
   "modules": []
 }

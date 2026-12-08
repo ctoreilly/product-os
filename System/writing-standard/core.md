@@ -39,7 +39,7 @@ This states the rules only. The write gate requires the full guide at `System/wr
 - Front-load context before making a claim.
 - Close with a recommendation. Never leave the reader to draw their own conclusion.
 - In a plan or proposal, open with the shape of the work (what will be done, to what, how many, how long, what it costs) and what the reader decides; order sections by the reader's questions, never by the order of investigation; attach each piece of evidence to the decision it drives.
-- A decision asked mid-work is one sentence stating what I recommend we do, then only what the reader needs to trust it: one reason the alternative fails, the cost, and what they do if they agree. The rest of the evidence stays in STATE.md.
+- A decision asked mid-work is one sentence stating what I recommend we do, then only what the reader needs to trust it: one reason the alternative fails, the cost, and what they do if they agree. When the decision is a change, the sentence says what happens today and what will happen instead, and mentions nothing that isn't changing. The rest of the evidence stays in STATE.md.
 - Match context to the document's lifespan and audience: a traveling document stands alone; an active-thread message assumes shared context.
 - Own claims in first person.
 - Match the register to the medium.
