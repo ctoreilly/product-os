@@ -25,6 +25,7 @@ The working system for (not set: company)'s product function. The owner is (not 
 
 ## What is where
 
+- When the work-board module is installed, the board at `http://127.0.0.1:8795` is where the owner starts: what each of their Claude sessions is waiting on them for. Its code and runbook are in `System/work-board/`.
 - `Context/` answers questions about the company: product, customers, market, strategy, messaging, glossary. Read `Context/CLAUDE.md` first and load at most three files. Never describe product behaviour from assumption; when `Context/help-center/` is set up, fetch the article it points to.
 - `PM/`, `PMM/`, `Design/` hold each function's method: templates, workflows, worked examples, the design system. A request to produce work (draft a PRD, build an opportunity tree, write a launch plan) loads its template from `PM/templates/` or its workflow from `PM/workflows/` (or the `PMM/` or `Design/` equivalent) first, then only the Context sections it needs.
 - `Projects/` holds active builds, spine `STATE.md`. `Operations/` holds scheduled processes, spine `RUNBOOK.md`. `Deliverables/` holds finished outputs. `LIFECYCLE.md` says how work moves.

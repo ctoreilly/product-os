@@ -6,6 +6,11 @@ This is the Output stage of the workspace lifecycle (see `LIFECYCLE.md`): standa
 
 - One file or folder per deliverable, with no spine file, because nothing about it changes after it ships.
 - The writing standard applies to every document here.
+- One line per deliverable in the list below, added when it ships. The work board reads the list for each deliverable's description.
+
+## Deliverables
+
+Each line reads ``- `<file or folder name>` - <one sentence on what it is>``, newest first, for example ``- `q3-churn-analysis.md` - why trial accounts cancelled in the third quarter, by plan``.
 
 ## Load for
 
